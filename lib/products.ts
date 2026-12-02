@@ -268,6 +268,50 @@ function matchesCategoryRoute(
   return true;
 }
 
+/**
+ * Searches approved, visible products by matching the query against the
+ * title, brand/designer name, category path, product type, and material.
+ * Matching is case-insensitive substring matching, done in memory — the
+ * catalogue is small enough that a Firestore full-text index isn't needed.
+ */
+export async function searchProducts(query: string): Promise<CategoryProduct[]> {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+
+  const snap = await adminDb
+    .collection("products")
+    .where("status", "==", "approved")
+    .get();
+
+  const matching = snap.docs.filter((doc) => {
+    const data = doc.data();
+    if (data.visibleOnSite === false) return false;
+
+    const haystack = [
+      data.title,
+      data.brandName,
+      data.category,
+      data.productType,
+      data.categoryGroup,
+      data.department,
+      data.metal,
+    ]
+      .filter((v): v is string => typeof v === "string")
+      .join(" ")
+      .toLowerCase();
+
+    return haystack.includes(q);
+  });
+
+  matching.sort((a, b) => {
+    const aTime = (a.data().createdAt as string) ?? "";
+    const bTime = (b.data().createdAt as string) ?? "";
+    return bTime.localeCompare(aTime);
+  });
+
+  return Promise.all(matching.map(categoryProductFromDoc));
+}
+
 /** Maps a product document to the shape the storefront grids render. */
 export async function categoryProductFromDoc(
   doc: FirebaseFirestore.QueryDocumentSnapshot
