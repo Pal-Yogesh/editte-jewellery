@@ -80,7 +80,7 @@ const TABS = [
   { id: "kyc", label: "KYC & Documents" },
   { id: "bank", label: "Bank Details" },
   { id: "address", label: "Pickup Address" },
-  { id: "commission", label: "Commission" },
+  { id: "commission", label: "Part of money" },
   { id: "account", label: "Account" },
 ] as const;
 
@@ -493,10 +493,14 @@ export default function VendorDashboardPage() {
                 {(["website", "instagram", "facebook", "youtube", "twitter"] as const).map(
                   (key) => (
                     <div key={key}>
-                      <label className={`${labelClass} capitalize`}>{key}</label>
+                      <label className={`${labelClass} capitalize`}>
+                        {key}
+                        {key === "website" ? " *" : " (optional)"}
+                      </label>
                       <input
                         className={inputClass}
                         value={profileForm.social[key] ?? ""}
+                        required={key === "website"}
                         onChange={(e) =>
                           setProfileForm((p) => ({
                             ...p,
@@ -796,29 +800,29 @@ export default function VendorDashboardPage() {
           {tab === "commission" ? (
             <div className="space-y-6">
               <h3 className={subheading}>
-                Commission agreement
+                Part of money agreement
               </h3>
               <div className="max-h-64 overflow-y-auto rounded-lg border border-border bg-surface-hover p-5 text-sm text-muted">
                 <p className="mb-2">
                   By listing your products on this platform, you agree that a
-                  commission will be deducted from each successful sale as per the
-                  platform&apos;s prevailing commission schedule.
+                  part of money will be deducted from each successful sale as per the
+                  platform&apos;s prevailing part of money schedule.
                 </p>
                 <p className="mb-2">
                   You agree to fulfil orders promptly, maintain accurate product
                   information, and comply with all applicable laws and platform
-                  policies. The platform reserves the right to update the commission
+                  policies. The platform reserves the right to update the part of money
                   rate with prior notice.
                 </p>
                 <p>
                   Payouts will be settled to your registered bank account after
-                  deduction of applicable commission and fees.
+                  deduction of applicable part of money and fees.
                 </p>
               </div>
 
               {vendor.commission.accepted ? (
                 <p className={statusBanner.approved}>
-                  You accepted the commission agreement
+                  You accepted the part of money agreement
                   {vendor.commission.acceptedAt
                     ? ` on ${new Date(vendor.commission.acceptedAt).toLocaleDateString()}`
                     : ""}
@@ -834,11 +838,11 @@ export default function VendorDashboardPage() {
                       "/api/vendor/commission",
                       "POST",
                       { accepted: true },
-                      "Commission agreement accepted."
+                      "Part of money agreement accepted."
                     )
                   }
                 >
-                  {busy ? "Submitting..." : "I accept the commission agreement"}
+                  {busy ? "Submitting..." : "I accept the part of money agreement"}
                 </button>
               )}
             </div>

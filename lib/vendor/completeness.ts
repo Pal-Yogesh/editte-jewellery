@@ -17,6 +17,7 @@ export function getVendorCompleteness(v: VendorRecord): CompletenessResult {
   if (!v.profile.brandStory.trim()) missing.push("Brand story");
   if (!v.profile.about.trim()) missing.push("About section");
   if (!v.profile.logoPath) missing.push("Brand logo");
+  if (!v.profile.socialLinks.website?.trim()) missing.push("Website URL");
 
   if (!v.kyc.gstNumber.trim()) missing.push("GST number");
   if (!v.kyc.panNumber.trim()) missing.push("PAN number");
