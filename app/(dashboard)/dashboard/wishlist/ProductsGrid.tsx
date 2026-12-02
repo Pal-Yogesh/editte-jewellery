@@ -41,7 +41,7 @@ function ProductCard({ product, isInWishlist }: { product: ApprovedProduct; isIn
           </button>
         </form>
         {product.discountPercent > 0 && (
-          <span className="absolute top-2 left-2 bg-sage text-white text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-full">
+          <span className="absolute top-2 left-2 bg-sage text-cacao text-[10px] tracking-wider uppercase px-2 py-0.5 rounded-full">
             {product.discountPercent}% off
           </span>
         )}
@@ -50,11 +50,11 @@ function ProductCard({ product, isInWishlist }: { product: ApprovedProduct; isIn
         <p className="text-xs text-ink/40 uppercase tracking-wider mb-1">{product.category}</p>
         <p className="font-heading text-cacao text-sm truncate">{product.title}</p>
         <div className="flex items-center gap-2 mt-1">
-          <p className="text-ink/80 text-sm font-medium">
+          <p className="text-ink/80 text-sm font-medium font-numeric">
             ₹{product.finalPrice.toLocaleString("en-IN")}
           </p>
           {product.discountPercent > 0 && (
-            <p className="text-ink/30 text-xs line-through">
+            <p className="text-ink/30 text-xs line-through font-numeric">
               ₹{product.price.toLocaleString("en-IN")}
             </p>
           )}

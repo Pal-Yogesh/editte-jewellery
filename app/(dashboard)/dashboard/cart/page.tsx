@@ -233,7 +233,7 @@ export default async function CartPage() {
           <p className="text-4xl mb-4">◻</p>
           <p className="font-heading text-cacao text-lg">Your cart is empty</p>
           <p className="text-ink/40 text-sm mt-2 mb-6">Add items from our collections to get started</p>
-          <Link href="/" className="inline-block bg-cacao text-white text-xs tracking-[0.15em] uppercase px-8 py-3 hover:bg-sage transition-colors">
+          <Link href="/" className="inline-block bg-cacao text-white text-xs tracking-[0.15em] uppercase px-8 py-3 hover:bg-sage hover:text-cacao transition-colors">
             Start Shopping
           </Link>
         </div>
@@ -268,7 +268,7 @@ export default async function CartPage() {
                   </p>
                   <Link
                     href="/dashboard/addresses"
-                    className="inline-block text-[10px] tracking-[0.1em] uppercase font-semibold bg-cacao text-white px-4 py-2 rounded-sm hover:bg-sage transition-colors"
+                    className="inline-block text-[10px] tracking-[0.1em] uppercase font-semibold bg-cacao text-white px-4 py-2 rounded-sm hover:bg-sage hover:text-cacao transition-colors"
                   >
                     Add Address
                   </Link>
@@ -279,19 +279,19 @@ export default async function CartPage() {
                 {/* Subtotal */}
                 <div className="flex justify-between text-ink/60">
                   <span>Subtotal ({items.reduce((a, i) => a + i.quantity, 0)} items)</span>
-                  <span>₹{subtotal.toLocaleString("en-IN")}</span>
+                  <span className="font-numeric">₹{subtotal.toLocaleString("en-IN")}</span>
                 </div>
 
                 {/* GST */}
                 <div className="flex justify-between text-ink/60">
                   <span>GST (3%)</span>
-                  <span>₹{gst.toLocaleString("en-IN")}</span>
+                  <span className="font-numeric">₹{gst.toLocaleString("en-IN")}</span>
                 </div>
 
                 {/* Payable via Razorpay */}
                 <div className="border-t border-ink/10 pt-3 flex justify-between font-heading text-cacao text-base">
                   <span>You pay</span>
-                  <span>₹{payableTotal.toLocaleString("en-IN")}</span>
+                  <span className="font-numeric">₹{payableTotal.toLocaleString("en-IN")}</span>
                 </div>
 
                 {/* Shipping estimate — not charged */}
@@ -304,7 +304,7 @@ export default async function CartPage() {
                       shipping === 0 ? (
                         <span className="text-sage font-medium">Free</span>
                       ) : (
-                        <span>₹{shipping.toLocaleString("en-IN")}</span>
+                        <span className="font-numeric">₹{shipping.toLocaleString("en-IN")}</span>
                       )
                     ) : (
                       <span className="text-ink/30 text-xs italic">Unavailable</span>

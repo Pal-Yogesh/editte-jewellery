@@ -22,14 +22,14 @@ function Truck() {
     </svg>
   );
 }
-function Return() {
-  return (
-    <svg viewBox="0 0 48 48" fill="none" stroke={STROKE} strokeWidth="1.6" className="w-10 h-10">
-      <path d="M12 18 a14 14 0 1 1 -2 12" />
-      <polyline points="12 8 12 18 22 18" />
-    </svg>
-  );
-}
+// function Return() {
+//   return (
+//     <svg viewBox="0 0 48 48" fill="none" stroke={STROKE} strokeWidth="1.6" className="w-10 h-10">
+//       <path d="M12 18 a14 14 0 1 1 -2 12" />
+//       <polyline points="12 8 12 18 22 18" />
+//     </svg>
+//   );
+// }
 function Card() {
   return (
     <svg viewBox="0 0 48 48" fill="none" stroke={STROKE} strokeWidth="1.6" className="w-10 h-10">
@@ -43,15 +43,15 @@ function Card() {
 
 const BADGES = [
   { Icon: ShieldCheck, titleNum: "100%", titleRest: " AUTHENTIC", sub: "EVERY PIECE CERTIFIED BY MASTER ARTISANS" },
-  { Icon: Truck, titleNum: "", titleRest: "FREE SHIPPING", sub: "ON ALL ORDERS ABOVE ₹ 2,000" },
-  { Icon: Return, titleNum: "", titleRest: "EASY RETURNS", sub: "HASSLE-FREE 16-DAYS RETURN POLICY" },
+  { Icon: Truck, titleNum: "", titleRest: "FREE SHIPPING", sub: "ON ALL ORDERS ABOVE" },
+  // { Icon: Return, titleNum: "", titleRest: "EASY RETURNS", sub: "HASSLE-FREE 16-DAYS RETURN POLICY" },
   { Icon: Card, titleNum: "", titleRest: "SECURE PAYMENT", sub: "UPI, CARDS, EMI & MORE" },
 ];
 
 export default function TrustBadges() {
   return (
     <section className="bg-white py-5 px-6">
-      <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10">
+      <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-3 gap-10">
         {BADGES.map(({ Icon, titleNum, titleRest, sub }, i) => (
           <motion.div
             key={titleRest}

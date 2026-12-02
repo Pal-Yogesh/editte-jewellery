@@ -77,7 +77,7 @@ export default function CategoryIcons() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="mt-7 inline-block bg-sage cursor-pointer text-white text-xs md:text-xl px-10 py-2 font-medium hover:bg-cacao transition-colors duration-300"
+            className="mt-7 inline-block bg-sage cursor-pointer text-cacao text-xs md:text-xl px-10 py-2 font-medium hover:bg-cacao hover:text-white transition-colors duration-300"
           >
             Shop All
           </motion.span>

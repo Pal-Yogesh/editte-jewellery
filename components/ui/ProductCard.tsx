@@ -68,9 +68,9 @@ export default function ProductCard({ product, isLoggedIn }: Props) {
           <p className="text-xs text-ink/40 uppercase tracking-wider mb-0.5">{product.category}</p>
           <p className="text-ink text-sm font-heading">{product.name}</p>
           <div className="flex items-center gap-2 mt-0.5">
-            <p className="text-cacao text-sm">₹{product.price.toLocaleString("en-IN")}</p>
+            <p className="text-cacao text-sm font-numeric">₹{product.price.toLocaleString("en-IN")}</p>
             {product.originalPrice && (
-              <p className="text-ink/30 text-xs line-through">
+              <p className="text-ink/30 text-xs line-through font-numeric">
                 ₹{product.originalPrice.toLocaleString("en-IN")}
               </p>
             )}
@@ -88,8 +88,8 @@ export default function ProductCard({ product, isLoggedIn }: Props) {
                 disabled={cartPending}
                 className={`w-full py-2 text-xs tracking-[0.15em] uppercase transition-colors duration-300
                   ${added
-                    ? "bg-sage text-white"
-                    : "bg-cacao text-white hover:bg-sage"
+                    ? "bg-sage text-cacao"
+                    : "bg-cacao text-white hover:bg-sage hover:text-cacao"
                   } disabled:opacity-50`}
               >
                 {cartPending ? "Adding…" : added ? "Added ✓" : "Add to Cart"}
@@ -98,7 +98,7 @@ export default function ProductCard({ product, isLoggedIn }: Props) {
           ) : (
             <Link
               href="/auth/login"
-              className="mt-3 block w-full py-2 text-xs tracking-[0.15em] uppercase text-center bg-cacao text-white hover:bg-sage transition-colors duration-300"
+              className="mt-3 block w-full py-2 text-xs tracking-[0.15em] uppercase text-center bg-cacao text-white hover:bg-sage hover:text-cacao transition-colors duration-300"
             >
               Add to Cart
             </Link>

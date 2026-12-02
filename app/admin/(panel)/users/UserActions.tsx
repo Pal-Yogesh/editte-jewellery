@@ -25,7 +25,7 @@ export default function UserActions({ uid, role, name, isSelf }: Props) {
   const [resetState, resetAction, resetPending] = useActionState(resetUserPasswordAction, undefined);
   const [deleteState, deleteAction, deletePending] = useActionState(deleteUserAction, undefined);
 
-  if (isSelf) return <span className="text-xs text-ink/20">You</span>;
+  if (isSelf) return <span className="text-xs text-ink/50">You</span>;
 
   return (
     <div className="flex flex-wrap gap-2 items-center">
@@ -36,7 +36,7 @@ export default function UserActions({ uid, role, name, isSelf }: Props) {
           className={`text-[10px] tracking-wide uppercase px-3 py-1.5 border transition-colors disabled:opacity-50 ${
             role === "admin"
               ? "border-rose/30 text-rose hover:bg-rose hover:text-white"
-              : "border-sage/30 text-sage hover:bg-sage hover:text-white"
+              : "border-sage text-cacao hover:bg-sage hover:text-cacao"
           }`}>
           {rolePending ? "…" : role === "admin" ? "Revoke Admin" : "Make Admin"}
         </button>

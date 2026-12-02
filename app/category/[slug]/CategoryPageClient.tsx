@@ -61,7 +61,7 @@ export default function CategoryPageClient({
       <div className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-30">
         <button
           onClick={() => setMobileFiltersOpen(true)}
-          className="bg-cacao text-white text-xs tracking-[0.15em] uppercase px-6 py-3 rounded-full shadow-lg hover:bg-sage transition-colors"
+          className="bg-cacao text-white text-xs tracking-[0.15em] uppercase px-6 py-3 rounded-full shadow-lg hover:bg-sage hover:text-cacao transition-colors"
         >
           Filters
         </button>

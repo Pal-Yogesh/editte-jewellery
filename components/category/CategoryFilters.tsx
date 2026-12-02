@@ -255,10 +255,10 @@ export default function CategoryFilters({
 
       {/* Actions */}
       <div className="flex gap-3 mt-8">
-        <button onClick={clearAll} className="flex-1 bg-sage text-white text-[11px] tracking-[0.18em] uppercase py-3 hover:bg-cacao transition-colors">
+        <button onClick={clearAll} className="flex-1 bg-sage text-cacao text-[11px] tracking-[0.18em] uppercase py-3 hover:bg-cacao hover:text-white transition-colors">
           Clear All
         </button>
-        <button onClick={applyFilters} className="flex-1 bg-sage text-white text-[11px] tracking-[0.18em] uppercase py-3 px-1 hover:bg-cacao transition-colors">
+        <button onClick={applyFilters} className="flex-1 bg-sage text-cacao text-[11px] tracking-[0.18em] uppercase py-3 px-1 hover:bg-cacao hover:text-white transition-colors">
           Apply Filters
         </button>
       </div>

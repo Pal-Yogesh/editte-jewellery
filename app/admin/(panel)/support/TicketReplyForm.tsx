@@ -49,7 +49,7 @@ export default function TicketReplyForm({ ticketId, currentStatus }: Props) {
 
       <div className="flex gap-2">
         <button type="submit" disabled={pending}
-          className="bg-cacao text-white text-xs px-5 py-2 hover:bg-sage transition-colors disabled:opacity-50">
+          className="bg-cacao text-white text-xs px-5 py-2 hover:bg-sage hover:text-cacao transition-colors disabled:opacity-50">
           {pending ? "Sending…" : "Send Reply"}
         </button>
         <button type="button" onClick={() => setOpen(false)} className="text-xs text-ink/40 px-3">

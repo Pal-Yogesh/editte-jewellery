@@ -219,7 +219,7 @@ export default async function OrdersPage({
           <p className="text-3xl mb-3">📦</p>
           <p className="font-heading text-cacao">No orders yet</p>
           <p className="text-ink/40 text-sm mt-1 mb-6">Your order history will appear here once you shop</p>
-          <Link href="/" className="inline-block bg-cacao text-white text-xs tracking-[0.15em] uppercase px-8 py-3 hover:bg-sage transition-colors">
+          <Link href="/" className="inline-block bg-cacao text-white text-xs tracking-[0.15em] uppercase px-8 py-3 hover:bg-sage hover:text-cacao transition-colors">
             Start Shopping
           </Link>
         </div>
@@ -243,7 +243,7 @@ export default async function OrdersPage({
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <p className="font-heading text-cacao text-sm">
+                  <p className="font-heading text-cacao text-sm font-numeric">
                     ₹{order.total.toLocaleString("en-IN")}
                   </p>
                   <a
@@ -271,9 +271,9 @@ export default async function OrdersPage({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-ink/70 truncate">{item.name}</p>
-                      <p className="text-xs text-ink/40">Qty: {item.quantity} × ₹{item.price.toLocaleString("en-IN")}</p>
+                      <p className="text-xs text-ink/40 font-numeric">Qty: {item.quantity} × ₹{item.price.toLocaleString("en-IN")}</p>
                     </div>
-                    <p className="text-sm text-cacao shrink-0">
+                    <p className="text-sm text-cacao shrink-0 font-numeric">
                       ₹{(item.price * item.quantity).toLocaleString("en-IN")}
                     </p>
                   </div>

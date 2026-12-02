@@ -3,12 +3,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/app/actions/auth";
+import { BagIcon } from "./NavIcons";
 
-const NAV = [
+const NAV: { href: string; label: string; icon: React.ReactNode }[] = [
   { href: "/dashboard", label: "Home", icon: "⌂" },
   { href: "/dashboard/orders", label: "My Orders", icon: "📦" },
   { href: "/dashboard/wishlist", label: "Wishlist", icon: "♡" },
-  { href: "/dashboard/cart", label: "Cart", icon: "◻" },
+  { href: "/dashboard/cart", label: "Cart", icon: <BagIcon /> },
   { href: "/dashboard/addresses", label: "Addresses", icon: "⊙" },
   { href: "/dashboard/support", label: "Support", icon: "◎" },
   { href: "/dashboard/settings", label: "Settings", icon: "⚙" },
@@ -56,7 +57,7 @@ export default function MobileNav() {
                         : "text-white/50 hover:text-white hover:bg-white/5 border-l-2 border-transparent"
                       }`}
                   >
-                    <span className="w-5 text-center">{item.icon}</span>
+                    <span className="w-5 flex items-center justify-center">{item.icon}</span>
                     {item.label}
                   </Link>
                 );

@@ -15,13 +15,6 @@ async function getCounts(uid: string) {
   };
 }
 
-const QUICK_LINKS = [
-  { href: "/dashboard/orders", label: "My Orders", desc: "Track & manage", icon: "📦", accent: "border-sage/20 hover:border-sage/40" },
-  { href: "/dashboard/wishlist", label: "Wishlist", desc: "Items you love", icon: "♡", accent: "border-rose/20 hover:border-rose/40" },
-  { href: "/dashboard/addresses", label: "Addresses", desc: "Saved addresses", icon: "⊙", accent: "border-sand hover:border-sand" },
-  { href: "/dashboard/support", label: "Support", desc: "Get help", icon: "◎", accent: "border-sage/20 hover:border-sage/40" },
-];
-
 export default async function DashboardHome() {
   const session = await verifySession();
   const [user, counts] = await Promise.all([
@@ -53,39 +46,24 @@ export default async function DashboardHome() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Link href="/dashboard/wishlist" className="bg-white rounded-xl border border-ink/5 p-5 hover:border-sage/30 hover:shadow-sm transition-all group text-center">
           <p className="text-2xl mb-2">♡</p>
-          <p className="font-heading text-sage text-2xl">{counts.wishlist}</p>
+          <p className="font-heading text-sage text-2xl font-numeric">{counts.wishlist}</p>
           <p className="text-xs text-ink/40 mt-1">Wishlist items</p>
         </Link>
         <Link href="/dashboard/cart" className="bg-white rounded-xl border border-ink/5 p-5 hover:border-sage/30 hover:shadow-sm transition-all text-center">
           <p className="text-2xl mb-2">◻</p>
-          <p className="font-heading text-sage text-2xl">{counts.cart}</p>
+          <p className="font-heading text-sage text-2xl font-numeric">{counts.cart}</p>
           <p className="text-xs text-ink/40 mt-1">Cart items</p>
         </Link>
         <Link href="/dashboard/orders" className="bg-white rounded-xl border border-ink/5 p-5 hover:border-sage/30 hover:shadow-sm transition-all text-center">
           <p className="text-2xl mb-2">📦</p>
-          <p className="font-heading text-cacao text-2xl">0</p>
+          <p className="font-heading text-cacao text-2xl font-numeric">0</p>
           <p className="text-xs text-ink/40 mt-1">Active orders</p>
         </Link>
         <Link href="/dashboard/notifications" className="bg-white rounded-xl border border-ink/5 p-5 hover:border-sage/30 hover:shadow-sm transition-all text-center">
           <p className="text-2xl mb-2">🔔</p>
-          <p className="font-heading text-sage text-2xl">{counts.unreadNotifications}</p>
+          <p className="font-heading text-sage text-2xl font-numeric">{counts.unreadNotifications}</p>
           <p className="text-xs text-ink/40 mt-1">Unread</p>
         </Link>
-      </div>
-
-      {/* Quick links — colored left borders */}
-      <div>
-        <h2 className="font-heading text-cacao text-xl mb-5">Quick Access</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {QUICK_LINKS.map((item) => (
-            <Link key={item.href} href={item.href}
-              className={`group bg-white rounded-xl p-5 border-l-4 border hover:shadow-sm transition-all ${item.accent}`}>
-              <span className="text-2xl mb-3 block">{item.icon}</span>
-              <p className="text-sm font-heading text-cacao group-hover:text-sage transition-colors">{item.label}</p>
-              <p className="text-xs text-ink/40 mt-1">{item.desc}</p>
-            </Link>
-          ))}
-        </div>
       </div>
 
       {/* Profile completion — sage button instead of cacao */}
@@ -95,7 +73,7 @@ export default async function DashboardHome() {
             <p className="font-heading text-cacao text-base">Complete your profile</p>
             <p className="text-ink/50 text-sm mt-1">Add your phone number and date of birth for a better experience</p>
           </div>
-          <Link href="/dashboard/settings" className="shrink-0 bg-sage text-white text-xs tracking-[0.15em] uppercase px-6 py-3 hover:bg-cacao transition-colors">
+          <Link href="/dashboard/settings" className="shrink-0 bg-sage text-cacao text-xs tracking-[0.15em] uppercase px-6 py-3 hover:bg-cacao hover:text-white transition-colors">
             Update Profile
           </Link>
         </div>

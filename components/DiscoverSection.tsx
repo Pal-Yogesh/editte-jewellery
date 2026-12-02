@@ -39,7 +39,7 @@ export default function DiscoverSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="mt-7 inline-block bg-sage text-white text-xs md:text-lg cursor-pointer  px-5  py-3.5 font-medium hover:bg-cacao transition-colors duration-300"
+            className="mt-7 inline-block bg-sage text-cacao text-xs md:text-lg cursor-pointer  px-5  py-3.5 font-medium hover:bg-cacao hover:text-white transition-colors duration-300"
           >
             Book A Personal Appointment
           </motion.button>

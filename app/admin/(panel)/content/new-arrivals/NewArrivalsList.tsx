@@ -14,11 +14,11 @@ function ItemRow({ item }: { item: NewArrivalItem }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <p className="text-sm font-heading text-cacao truncate">{item.name}</p>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 ${isPublished ? "bg-sage/20 text-sage" : "bg-ink/10 text-ink/40"}`}>
+          <span className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 ${isPublished ? "bg-sage/20 text-cacao" : "bg-ink/10 text-ink/40"}`}>
             {isPublished ? "Live" : "Draft"}
           </span>
         </div>
-        <p className="text-xs text-ink/40 mt-0.5">{item.category} · ₹{item.price.toLocaleString("en-IN")}</p>
+        <p className="text-xs text-ink/40 mt-0.5">{item.category} · <span className="font-numeric">₹{item.price.toLocaleString("en-IN")}</span></p>
       </div>
 
       <form action={toggleAction}>
@@ -27,7 +27,7 @@ function ItemRow({ item }: { item: NewArrivalItem }) {
           className={`text-xs px-3 py-1.5 border transition-colors disabled:opacity-50 shrink-0 ${
             isPublished
               ? "border-ink/20 text-ink/50 hover:border-cacao hover:text-cacao"
-              : "border-sage/40 text-sage hover:bg-sage hover:text-white"
+              : "border-sage text-cacao hover:bg-sage hover:text-cacao"
           }`}>
           {togglePending ? "…" : isPublished ? "Unpublish" : "Publish"}
         </button>

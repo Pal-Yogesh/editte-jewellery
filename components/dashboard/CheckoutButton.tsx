@@ -119,7 +119,7 @@ export default function CheckoutButton({ amount, userName, userEmail }: Props) {
       <button
         onClick={handleCheckout}
         disabled={loading}
-        className="w-full bg-cacao text-white text-xs tracking-[0.2em] uppercase py-3 hover:bg-sage transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        className="w-full bg-cacao text-white text-xs tracking-[0.2em] uppercase py-3 hover:bg-sage hover:text-cacao transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
         {loading ? (
           <>
@@ -130,7 +130,7 @@ export default function CheckoutButton({ amount, userName, userEmail }: Props) {
             Processing…
           </>
         ) : (
-          `Pay ₹${amount.toLocaleString("en-IN")}`
+          <span className="font-numeric">{`Pay ₹${amount.toLocaleString("en-IN")}`}</span>
         )}
       </button>
       {error && (

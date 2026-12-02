@@ -80,7 +80,7 @@ export default async function AdminHome() {
               ${stat.highlight ? "border-rose/30 bg-rose/5" : "border-ink/5 hover:border-cacao/20"}`}
           >
             <p className="text-2xl mb-2">{stat.icon}</p>
-            <p className={`font-heading text-2xl ${stat.highlight ? "text-rose" : "text-cacao"}`}>
+            <p className={`font-heading text-2xl font-numeric ${stat.highlight ? "text-rose" : "text-cacao"}`}>
               {stat.value}
             </p>
             <p className="text-xs text-ink/40 mt-1">{stat.label}</p>
@@ -138,7 +138,7 @@ export default async function AdminHome() {
                   <tr key={order.id} className={`border-b border-ink/5 last:border-0 ${i % 2 === 1 ? "bg-salt/50" : ""}`}>
                     <td className="px-5 py-3 font-heading text-cacao text-xs">{order.invoiceNumber}</td>
                     <td className="px-5 py-3 text-ink/70">{order.userName}</td>
-                    <td className="px-5 py-3 text-right font-heading text-cacao">₹{order.total.toLocaleString("en-IN")}</td>
+                    <td className="px-5 py-3 text-right font-heading text-cacao font-numeric">₹{order.total.toLocaleString("en-IN")}</td>
                     <td className="px-5 py-3 text-center">
                       <span className={`text-xs px-2 py-0.5 rounded-full ${
                         order.status === "paid" ? "bg-sage/20 text-sage" :

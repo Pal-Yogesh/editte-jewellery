@@ -15,7 +15,7 @@ export default function AuthButton({
   const base =
     "w-full py-3 text-sm tracking-[0.2em] uppercase transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed";
   const variants = {
-    primary: "bg-cacao text-white hover:bg-sage",
+    primary: "bg-cacao text-white hover:bg-sage hover:text-cacao",
     ghost: "border border-cacao text-cacao hover:bg-cacao hover:text-white",
   };
 

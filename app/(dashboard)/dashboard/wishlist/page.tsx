@@ -98,7 +98,7 @@ export default async function WishlistPage() {
           <p className="text-4xl mb-4">♡</p>
           <p className="font-heading text-cacao text-lg">Your wishlist is empty</p>
           <p className="text-ink/40 text-sm mt-2 mb-6">Save items you love and come back to them later</p>
-          <Link href="/" className="inline-block bg-cacao text-white text-xs tracking-[0.15em] uppercase px-8 py-3 hover:bg-sage transition-colors">
+          <Link href="/" className="inline-block bg-cacao text-white text-xs tracking-[0.15em] uppercase px-8 py-3 hover:bg-sage hover:text-cacao transition-colors">
             Browse Collections
           </Link>
         </div>

@@ -46,7 +46,7 @@ export default function ShippingEstimator({ vendorPincode, productMrp, weightGra
         <button
           type="submit"
           disabled={pending}
-          className="shrink-0 bg-cacao hover:bg-sage text-white text-[10px] tracking-[0.15em] uppercase px-5 py-2.5 transition-colors disabled:opacity-50"
+          className="shrink-0 bg-cacao hover:bg-sage text-white hover:text-cacao text-[10px] tracking-[0.15em] uppercase px-5 py-2.5 transition-colors disabled:opacity-50"
         >
           {pending ? "Checking…" : "Check"}
         </button>
@@ -70,7 +70,7 @@ export default function ShippingEstimator({ vendorPincode, productMrp, weightGra
                 via {state.cheapest.logisticName}
               </p>
             </div>
-            <p className="text-sm text-cacao">
+            <p className="text-sm text-cacao font-numeric">
               ₹{state.cheapest.rate.toLocaleString("en-IN")}
             </p>
           </div>
@@ -88,7 +88,7 @@ export default function ShippingEstimator({ vendorPincode, productMrp, weightGra
                     className="flex items-center justify-between px-3 py-2 bg-sand/30 border border-ink/5"
                   >
                     <span className="text-xs text-ink/50">{r.logisticName}</span>
-                    <span className="text-xs text-cacao">
+                    <span className="text-xs text-cacao font-numeric">
                       ₹{r.rate.toLocaleString("en-IN")}
                     </span>
                   </div>

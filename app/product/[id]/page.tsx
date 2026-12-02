@@ -6,6 +6,7 @@ import { getSession } from "@/lib/session";
 import { ALL_PRODUCTS_SLUG, resolveCategory } from "@/lib/categoryProducts";
 import SiteNavbar from "@/components/SiteNavbar";
 import Footer from "@/components/Footer";
+import BackButton from "@/components/ui/BackButton";
 import ProductDetailClient from "./ProductDetailClient";
 
 type Props = { params: Promise<{ id: string }> };
@@ -38,6 +39,11 @@ export default async function ProductDetailPage({ params }: Props) {
       <SiteNavbar />
       <div className="min-h-screen bg-salt">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 pt-24 pb-4">
+          {/* Back button */}
+          <div className="mb-4">
+            <BackButton />
+          </div>
+
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-sm text-ink/40">
             <Link href="/" className="hover:text-cacao -mt-1.25 transition-colors">

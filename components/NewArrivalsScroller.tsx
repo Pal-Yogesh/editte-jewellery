@@ -80,7 +80,7 @@ function ArrivalCard({ product, isLoggedIn }: { product: NewArrivalItem; isLogge
                   disabled={cartPending || inCart}
                   title={inCart ? "In cart" : "Add to cart"}
                   className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[10px] uppercase tracking-[0.12em] shadow-sm transition-colors duration-300
-                    ${inCart ? "bg-sage text-white cursor-default" : "bg-cacao text-white hover:bg-sage"} disabled:opacity-90`}
+                    ${inCart ? "bg-sage text-cacao cursor-default" : "bg-cacao text-white hover:bg-sage hover:text-cacao"} disabled:opacity-90`}
                 >
                   {inCart ? (
                     <>
@@ -112,7 +112,7 @@ function ArrivalCard({ product, isLoggedIn }: { product: NewArrivalItem; isLogge
             ) : (
               <Link
                 href="/auth/login"
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[10px] uppercase tracking-[0.12em] shadow-sm bg-sage text-white hover:bg-cacao transition-colors duration-300"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[10px] uppercase tracking-[0.12em] shadow-sm bg-sage text-cacao hover:bg-cacao hover:text-white transition-colors duration-300"
               >
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="9" cy="21" r="1" />

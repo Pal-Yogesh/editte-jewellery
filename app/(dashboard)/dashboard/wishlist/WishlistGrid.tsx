@@ -34,7 +34,7 @@ function WishlistCard({ item }: { item: WishlistItemWithVendor }) {
       <div className="p-4">
         <p className="text-xs text-ink font-bold uppercase tracking-wider mb-1">{item.category}</p>
         <p className="font-heading text-cacao text-sm truncate">{item.name}</p>
-        <p className="text-ink/60 text-sm mt-1 font-bold">₹{item.price.toLocaleString("en-IN")}</p>
+        <p className="text-ink/60 text-sm mt-1 font-bold font-numeric">₹{item.price.toLocaleString("en-IN")}</p>
 
         {/* Vendor info */}
         {item.vendorBrand && (
@@ -60,7 +60,7 @@ function WishlistCard({ item }: { item: WishlistItemWithVendor }) {
           <button
             type="submit"
             disabled={cartPending}
-            className="w-full bg-cacao text-white text-[10px] tracking-[0.15em] uppercase font-semibold py-2.5 rounded-sm hover:bg-sage transition-colors disabled:opacity-50"
+            className="w-full bg-cacao text-white text-[10px] tracking-[0.15em] uppercase font-semibold py-2.5 rounded-sm hover:bg-sage hover:text-cacao transition-colors disabled:opacity-50"
           >
             {cartPending ? "Adding…" : cartState?.success ? "Added ✓" : "Add to Cart"}
           </button>

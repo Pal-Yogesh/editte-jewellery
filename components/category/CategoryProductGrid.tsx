@@ -151,7 +151,7 @@ function ProductCard({ product, isLoggedIn }: { product: CategoryProduct; isLogg
               {hiddenFields}
               <button type="submit" disabled={cartPending || inCart || !product.inStock} title={inCart ? "In cart" : "Add to cart"}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[10px] uppercase tracking-[0.12em] shadow-sm transition-colors duration-300
-                  ${inCart ? "bg-sage text-white cursor-default" : "bg-cacao text-white hover:bg-sage"} disabled:opacity-90`}>
+                  ${inCart ? "bg-sage text-cacao cursor-default" : "bg-cacao text-white hover:bg-sage hover:text-cacao"} disabled:opacity-90`}>
                 {inCart ? (
                   <><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12" /></svg>Added</>
                 ) : cartPending ? (
@@ -163,7 +163,7 @@ function ProductCard({ product, isLoggedIn }: { product: CategoryProduct; isLogg
             </form>
           ) : (
             <Link href="/auth/login"
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[10px] uppercase tracking-[0.12em] shadow-sm bg-sage text-white hover:bg-cacao transition-colors duration-300">
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[10px] uppercase tracking-[0.12em] shadow-sm bg-sage text-cacao hover:bg-cacao hover:text-white transition-colors duration-300">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>Add to cart
             </Link>
           )}

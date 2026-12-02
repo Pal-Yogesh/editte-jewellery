@@ -15,7 +15,7 @@ function CartRow({ item }: { item: CartItem }) {
       <div className="flex-1 min-w-0">
         <p className="text-xs text-ink/40 uppercase tracking-wider">{item.category}</p>
         <p className="font-heading text-cacao text-sm mt-0.5 truncate">{item.name}</p>
-        <p className="text-ink/60 text-sm mt-1">₹{item.price.toLocaleString("en-IN")}</p>
+        <p className="text-ink/60 text-sm mt-1 font-numeric">₹{item.price.toLocaleString("en-IN")}</p>
 
         {/* Quantity controls */}
         <div className="flex items-center gap-3 mt-3">
@@ -53,7 +53,7 @@ function CartRow({ item }: { item: CartItem }) {
         </div>
       </div>
       <div className="shrink-0 text-right">
-        <p className="font-heading text-cacao text-sm">
+        <p className="font-heading text-cacao text-sm font-numeric">
           ₹{(item.price * item.quantity).toLocaleString("en-IN")}
         </p>
       </div>

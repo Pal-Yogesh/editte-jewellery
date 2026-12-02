@@ -40,7 +40,7 @@ export default async function AdminOrdersPage() {
                   <td className="px-4 py-3 font-heading text-cacao text-xs">{order.invoiceNumber}</td>
                   <td className="px-4 py-3 text-ink/70">{order.userName}</td>
                   <td className="px-4 py-3 text-ink/50 text-xs">{order.userEmail}</td>
-                  <td className="px-4 py-3 font-heading text-cacao">₹{order.total.toLocaleString("en-IN")}</td>
+                  <td className="px-4 py-3 font-heading text-cacao font-numeric">₹{order.total.toLocaleString("en-IN")}</td>
                   <td className="px-4 py-3">
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
                       order.status === "paid" ? "bg-sage/20 text-sage" :
