@@ -59,6 +59,8 @@ export type VendorShipping = {
   registeredAt: string | null;
   /** True when the last Shiprocket pickup registration attempt failed. */
   registrationFailed: boolean;
+  /** Shiprocket's reason for the last failure, shown to the admin. */
+  registrationError?: string | null;
 };
 
 export type VendorRecord = {

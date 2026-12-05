@@ -81,6 +81,12 @@ type Vendor = {
     phone: string;
   };
   commission: { accepted: boolean; acceptedAt: string | null };
+  shipping?: {
+    shiprocketPickupLocation: string | null;
+    registeredAt: string | null;
+    registrationFailed: boolean;
+    registrationError?: string | null;
+  };
   createdAt: string;
 };
 
@@ -175,7 +181,10 @@ export default function AdminDashboard({ adminKey }: { adminKey: string }) {
     }
   };
 
-  const handleAction = async (vendorId: string, action: "approve" | "reject") => {
+  const handleAction = async (
+    vendorId: string,
+    action: "approve" | "reject" | "register_shipping"
+  ) => {
     let reason: string | undefined;
     if (action === "reject") {
       reason = rejectReason.trim() || undefined;
@@ -362,6 +371,16 @@ export default function AdminDashboard({ adminKey }: { adminKey: string }) {
                             .join(", ")}
                         />
                         <Detail
+                          label="Shiprocket pickup"
+                          value={
+                            v.shipping?.shiprocketPickupLocation
+                              ? `Registered (${v.shipping.shiprocketPickupLocation})`
+                              : v.shipping?.registrationFailed
+                                ? `Failed: ${v.shipping.registrationError ?? "unknown error"}`
+                                : "Not registered"
+                          }
+                        />
+                        <Detail
                           label="Commission"
                           value={v.commission.accepted ? "Accepted" : "Not accepted"}
                         />
@@ -400,6 +419,16 @@ export default function AdminDashboard({ adminKey }: { adminKey: string }) {
                           className={buttonApprove}
                         >
                           Approve
+                        </button>
+                      ) : null}
+                      {v.status === "approved" && !v.shipping?.shiprocketPickupLocation ? (
+                        <button
+                          type="button"
+                          disabled={actionBusy === v.vendorId}
+                          onClick={() => handleAction(v.vendorId, "register_shipping")}
+                          className={buttonApprove}
+                        >
+                          {actionBusy === v.vendorId ? "Registering…" : "Register pickup with Shiprocket"}
                         </button>
                       ) : null}
                       {v.status !== "rejected" ? (

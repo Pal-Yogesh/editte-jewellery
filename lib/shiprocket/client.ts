@@ -54,29 +54,40 @@ async function getToken(): Promise<string> {
   return cachedToken!;
 }
 
-export async function shiprocketPost<T>(
-  endpoint: string,
-  data: object
-): Promise<T> {
-  const token = await getToken();
+/**
+ * Shiprocket puts validation details in `errors` (field → messages) and a
+ * generic text in `message`; surface both so admins see the real reason.
+ */
+function errorFrom(body: unknown, status: number): ShiprocketError {
+  const b = (body ?? {}) as { message?: string; errors?: Record<string, unknown> };
+  const details = b.errors
+    ? Object.values(b.errors).flat().filter(Boolean).join(" ")
+    : "";
+  const message = [b.message, details].filter(Boolean).join(" — ") || `HTTP ${status}`;
+  return new ShiprocketError(message, status);
+}
 
-  const response = await fetch(`${BASE_URL}/${endpoint}`, {
-    method: "POST",
+async function request<T>(url: string, init: RequestInit): Promise<T> {
+  const token = await getToken();
+  const response = await fetch(url, {
+    ...init,
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
+  });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw errorFrom(body, response.status);
+  return body as T;
+}
+
+export async function shiprocketPost<T>(endpoint: string, data: object): Promise<T> {
+  return request<T>(`${BASE_URL}/${endpoint}`, {
+    method: "POST",
     body: JSON.stringify(data),
   });
+}
 
-  const body = await response.json();
-
-  if (!response.ok) {
-    throw new ShiprocketError(
-      body?.message ?? `HTTP ${response.status}`,
-      response.status
-    );
-  }
-
-  return body as T;
+export async function shiprocketGet<T>(endpoint: string): Promise<T> {
+  return request<T>(`${BASE_URL}/${endpoint}`, { method: "GET" });
 }

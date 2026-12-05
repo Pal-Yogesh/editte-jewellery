@@ -41,10 +41,10 @@ export async function PUT(request: Request) {
     updatedAt: new Date().toISOString(),
   });
 
-  // Approved vendors already have an iThink warehouse tied to the old
-  // address. If the address changed, register a new warehouse (iThink has
-  // no update endpoint) and point shipping at it. Best-effort: the address
-  // update itself always succeeds.
+  // Approved vendors already have a Shiprocket pickup location tied to the
+  // old address. Shiprocket pickup locations can't be edited, so a changed
+  // address is registered as a new location and shipping points at it.
+  // Best-effort: the address update itself always succeeds.
   const addressChanged =
     pickupAddress.line1 !== vendor.pickupAddress.line1 ||
     pickupAddress.line2 !== vendor.pickupAddress.line2 ||

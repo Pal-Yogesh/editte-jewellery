@@ -9,7 +9,7 @@ import { sendVendorRejectionEmail } from "@/lib/resend";
 type Params = { params: Promise<{ id: string }> };
 
 type PatchBody = {
-  action?: "approve" | "reject";
+  action?: "approve" | "reject" | "register_shipping";
   reason?: string;
 };
 
@@ -68,6 +68,30 @@ export async function PATCH(request: Request, { params }: Params) {
       shipping,
       updatedAt: now,
     });
+  } else if (body.action === "register_shipping") {
+    // Retry Shiprocket pickup registration (e.g. after fixing the address).
+    if (vendor.status !== "approved") {
+      return NextResponse.json(
+        { message: "Only approved vendors can be registered for shipping." },
+        { status: 400 }
+      );
+    }
+    const shipping = await registerVendorWarehouse(
+      vendor.vendorId,
+      vendor.profile.brandName || "Vendor",
+      vendor.pickupAddress
+    );
+    await db.collection(VENDOR_COLLECTION).doc(id).update({ shipping, updatedAt: now });
+    const updated = await getVendorById(id);
+    return NextResponse.json(
+      {
+        message: shipping.registrationFailed
+          ? `Shiprocket registration failed: ${shipping.registrationError ?? "unknown error"}`
+          : "Pickup address registered with Shiprocket.",
+        vendor: updated ? await serializeVendor(updated) : null,
+      },
+      { status: shipping.registrationFailed ? 502 : 200 }
+    );
   } else if (body.action === "reject") {
     const reason = body.reason?.trim() || "Not specified.";
     await db.collection(VENDOR_COLLECTION).doc(id).update({
@@ -90,7 +114,7 @@ export async function PATCH(request: Request, { params }: Params) {
     }
   } else {
     return NextResponse.json(
-      { message: "action must be 'approve' or 'reject'." },
+      { message: "action must be 'approve', 'reject' or 'register_shipping'." },
       { status: 400 }
     );
   }

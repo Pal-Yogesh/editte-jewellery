@@ -6,6 +6,7 @@ import DevAutofill from "./dev-autofill";
 import ProductsPanel from "./products-panel";
 import InventoryPanel from "./inventory-panel";
 import SalesPanel from "./sales-panel";
+import OrdersPanel from "./orders-panel";
 import DashboardShell, { type ShellNavItem } from "@/app/components/dashboard-shell";
 import {
   banner as bannerClass,
@@ -95,7 +96,7 @@ export default function VendorDashboardPage() {
 
   const [vendor, setVendor] = useState<Vendor | null>(null);
   const [loading, setLoading] = useState(true);
-  const [section, setSection] = useState<"account" | "products" | "inventory" | "sales">("account");
+  const [section, setSection] = useState<"account" | "products" | "inventory" | "orders" | "sales">("account");
   const [uploadQueueCount, setUploadQueueCount] = useState(0);
   const [tab, setTab] = useState<TabId>("profile");
   const [banner, setBanner] = useState<{ text: string; error: boolean } | null>(null);
@@ -288,6 +289,7 @@ export default function VendorDashboardPage() {
     { id: "account", label: "Account & Details", icon: "⚙" },
     { id: "products", label: "Products", icon: "◻", badge: uploadQueueCount },
     { id: "inventory", label: "Inventory", icon: "⊙" },
+    { id: "orders", label: "Orders", icon: "▣" },
     { id: "sales", label: "Sales", icon: "◈" },
   ];
 
@@ -297,7 +299,7 @@ export default function VendorDashboardPage() {
       items={navItems}
       active={section}
       onSelect={(id) =>
-        setSection(id as "account" | "products" | "inventory" | "sales")
+        setSection(id as "account" | "products" | "inventory" | "orders" | "sales")
       }
       meta={
         <>
@@ -340,12 +342,18 @@ export default function VendorDashboardPage() {
           <div className={section !== "inventory" ? "hidden" : ""}>
             <InventoryPanel />
           </div>
+          <div className={section !== "orders" ? "hidden" : ""}>
+            {section === "orders" ? <OrdersPanel /> : null}
+          </div>
           <div className={section !== "sales" ? "hidden" : ""}>
             <SalesPanel />
           </div>
           <div
             className={
-              section === "products" || section === "inventory" || section === "sales"
+              section === "products" ||
+              section === "inventory" ||
+              section === "orders" ||
+              section === "sales"
                 ? "hidden"
                 : ""
             }
