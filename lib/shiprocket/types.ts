@@ -23,14 +23,65 @@ export interface CourierRate {
   charge_weight: number;
   coverage_charges?: number;
   rto_charges?: number;
+  /** 1 when the courier is disabled on this account. */
+  blocked?: number;
+  /** Shiprocket's 0–5 performance rating for this lane. */
+  rating?: number;
 }
 
 export interface ServiceabilityResponse {
   status: number;
   data: {
     available_courier_companies: CourierRate[];
+    recommended_courier_company_id?: number;
     currency: string;
   };
+}
+
+// ─── Assign AWB ────────────────────────────────────────────────────────────
+
+export interface AssignAwbResponse {
+  awb_assign_status: number;
+  response?: {
+    data?: {
+      awb_code?: string;
+      courier_company_id?: number;
+      courier_name?: string;
+      shipment_id?: number;
+      awb_assign_error?: string;
+    };
+  };
+  message?: string;
+}
+
+// ─── Generate Pickup ───────────────────────────────────────────────────────
+
+export interface GeneratePickupResponse {
+  pickup_status?: number;
+  response?: {
+    pickup_scheduled_date?: string;
+    pickup_token_number?: string;
+    status?: number;
+    data?: string;
+  };
+  message?: string;
+}
+
+// ─── Webhook ───────────────────────────────────────────────────────────────
+
+/** Body Shiprocket POSTs to our tracking webhook on every scan. */
+export interface ShiprocketWebhookPayload {
+  awb?: string | number;
+  courier_name?: string;
+  current_status?: string;
+  current_status_id?: number;
+  shipment_status?: string;
+  shipment_status_id?: number;
+  current_timestamp?: string;
+  /** Our channel order id (what we sent as `order_id`). */
+  order_id?: string;
+  sr_order_id?: number;
+  etd?: string;
 }
 
 // ─── Create Order ──────────────────────────────────────────────────────────

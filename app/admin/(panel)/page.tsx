@@ -25,6 +25,7 @@ async function getStats() {
       userName: data.userName as string,
       total: data.total as number,
       status: data.status as string,
+      shipmentStatus: (data.shipmentStatus as string) ?? null,
       createdAt: data.createdAt as number,
     };
   });
@@ -38,12 +39,24 @@ async function getStats() {
   };
 }
 
-const QUICK_LINKS = [
-  { href: "/admin/content", label: "Manage Content",   desc: "Hero, New Arrivals, Sponsored", icon: "✎", color: "bg-sage/10 border-sage/20" },
-  { href: "/admin/media",   label: "Media Library",    desc: "Upload & organise files",        icon: "⊞", color: "bg-sand/40 border-sand" },
-  { href: "/admin/users",   label: "Users",            desc: "Manage accounts & roles",        icon: "👤", color: "bg-cacao/5 border-cacao/10" },
-  { href: "/admin/support", label: "Support Tickets",  desc: "Respond to customers",           icon: "◎", color: "bg-rose/10 border-rose/20" },
-];
+const STATUS_DISPLAY: Record<string, { label: string; color: string }> = {
+  paid: { label: "Paid", color: "bg-sage/20 text-sage" },
+  failed: { label: "Failed", color: "bg-rose/20 text-rose" },
+  pending: { label: "Pending", color: "bg-sand text-cacao" },
+  created: { label: "Being packed", color: "bg-amber-100 text-amber-800" },
+  booked: { label: "Ready to ship", color: "bg-blue-100 text-blue-800" },
+  in_transit: { label: "In transit", color: "bg-indigo-100 text-indigo-800" },
+  out_for_delivery: { label: "Out for delivery", color: "bg-purple-100 text-purple-800" },
+  delivered: { label: "Delivered", color: "bg-green-100 text-green-800" },
+  cancelled: { label: "Cancelled", color: "bg-red-100 text-red-800" },
+  rto: { label: "Returned", color: "bg-red-100 text-red-800" },
+};
+
+/** Payment issues take priority; otherwise show the fulfilment (shipment) status. */
+function displayStatus(order: { status: string; shipmentStatus: string | null }): string {
+  if (order.status !== "paid") return order.status;
+  return order.shipmentStatus ?? "paid";
+}
 
 export default async function AdminHome() {
   await verifyAdmin();
@@ -88,26 +101,6 @@ export default async function AdminHome() {
         ))}
       </div>
 
-      {/* Quick links */}
-      <div>
-        <h2 className="font-heading text-cacao text-xl mb-4">Quick Access</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          {QUICK_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`rounded-xl border p-5 hover:shadow-sm transition-all group ${item.color}`}
-            >
-              <span className="text-2xl mb-3 block">{item.icon}</span>
-              <p className="font-heading text-cacao text-sm group-hover:text-sage transition-colors">
-                {item.label}
-              </p>
-              <p className="text-xs text-ink/40 mt-1">{item.desc}</p>
-            </Link>
-          ))}
-        </div>
-      </div>
-
       {/* Recent orders */}
       <div>
         <div className="flex items-center justify-between mb-4">
@@ -134,25 +127,25 @@ export default async function AdminHome() {
                 </tr>
               </thead>
               <tbody>
-                {stats.recentOrders.map((order, i) => (
-                  <tr key={order.id} className={`border-b border-ink/5 last:border-0 ${i % 2 === 1 ? "bg-salt/50" : ""}`}>
-                    <td className="px-5 py-3 font-heading text-cacao text-xs">{order.invoiceNumber}</td>
-                    <td className="px-5 py-3 text-ink/70">{order.userName}</td>
-                    <td className="px-5 py-3 text-right font-heading text-cacao font-numeric">₹{order.total.toLocaleString("en-IN")}</td>
-                    <td className="px-5 py-3 text-center">
-                      <span className={`text-xs px-2 py-0.5 rounded-full ${
-                        order.status === "paid" ? "bg-sage/20 text-sage" :
-                        order.status === "failed" ? "bg-rose/20 text-rose" :
-                        "bg-sand text-cacao"
-                      }`}>
-                        {order.status}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3 text-right text-xs text-ink/40">
-                      {new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-                    </td>
-                  </tr>
-                ))}
+                {stats.recentOrders.map((order, i) => {
+                  const key = displayStatus(order);
+                  const info = STATUS_DISPLAY[key] ?? { label: key, color: "bg-sand text-cacao" };
+                  return (
+                    <tr key={order.id} className={`border-b border-ink/5 last:border-0 ${i % 2 === 1 ? "bg-salt/50" : ""}`}>
+                      <td className="px-5 py-3 font-numeric text-cacao text-xs">{order.invoiceNumber}</td>
+                      <td className="px-5 py-3 text-ink/70">{order.userName}</td>
+                      <td className="px-5 py-3 text-right font-numeric text-cacao">₹{order.total.toLocaleString("en-IN")}</td>
+                      <td className="px-5 py-3 text-center">
+                        <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${info.color}`}>
+                          {info.label}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3 text-right text-xs text-ink/40 font-numeric">
+                        {new Date(order.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -1,7 +1,8 @@
 import { verifySession } from "@/lib/dal";
 import { adminDb } from "@/lib/firebase/admin";
 import { trackByAwb } from "@/lib/shiprocket/tracking";
-import type { Order } from "@/lib/types";
+import { trackingUrl } from "@/lib/shipments";
+import type { Order, Shipment, ShipmentStatus } from "@/lib/types";
 import type { ShipmentTrackingData } from "@/lib/shiprocket/types";
 import Link from "next/link";
 
@@ -13,6 +14,43 @@ async function getOrders(uid: string): Promise<Order[]> {
   return snap.docs
     .map((d) => ({ id: d.id, ...(d.data() as Omit<Order, "id">) }))
     .sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/** What the status block needs — from a shipment doc, or a legacy order. */
+type ShipmentView = {
+  key: string;
+  status: ShipmentStatus;
+  awb?: string;
+  courierName?: string;
+  itemCount: number;
+};
+
+async function getShipmentsByOrder(uid: string): Promise<Map<string, ShipmentView[]>> {
+  const snap = await adminDb.collection("shipments").where("uid", "==", uid).get();
+  const map = new Map<string, ShipmentView[]>();
+  for (const doc of snap.docs) {
+    const s = doc.data() as Omit<Shipment, "id">;
+    const view: ShipmentView = {
+      key: doc.id,
+      status: s.status,
+      awb: s.awb,
+      courierName: s.courierName,
+      itemCount: s.items?.length ?? 0,
+    };
+    map.set(s.orderId, [...(map.get(s.orderId) ?? []), view]);
+  }
+  return map;
+}
+
+/** Orders placed before per-vendor shipments kept shipping data on the order. */
+function legacyView(order: Order): ShipmentView {
+  return {
+    key: order.id,
+    status: order.shipmentStatus ?? "pending",
+    awb: order.awb,
+    courierName: order.courierName,
+    itemCount: order.items.length,
+  };
 }
 
 async function getTrackingInfo(awb: string): Promise<ShipmentTrackingData | null> {
@@ -32,11 +70,13 @@ const STATUS_STYLE: Record<Order["status"], string> = {
 
 const SHIPMENT_STATUS_LABEL: Record<string, { label: string; color: string }> = {
   pending: { label: "Processing", color: "bg-amber-100 text-amber-700" },
-  booked: { label: "Booked", color: "bg-blue-100 text-blue-700" },
+  created: { label: "Being packed", color: "bg-amber-100 text-amber-700" },
+  booked: { label: "Ready to ship", color: "bg-blue-100 text-blue-700" },
   in_transit: { label: "In Transit", color: "bg-amber-100 text-amber-700" },
   out_for_delivery: { label: "Out for Delivery", color: "bg-purple-100 text-purple-700" },
   delivered: { label: "Delivered", color: "bg-green-100 text-green-700" },
   cancelled: { label: "Cancelled", color: "bg-red-100 text-red-700" },
+  rto: { label: "Returned", color: "bg-red-100 text-red-700" },
   failed: { label: "Failed", color: "bg-red-100 text-red-700" },
 };
 
@@ -55,17 +95,34 @@ function SuccessBanner({ invoice }: { invoice: string }) {
 }
 
 function ShippingStatus({
-  order,
+  shipment,
   tracking,
+  heading,
 }: {
-  order: Order;
+  shipment: ShipmentView;
   tracking: ShipmentTrackingData | null;
+  heading?: string;
 }) {
   // No AWB yet — show appropriate message based on status
-  if (!order.awb) {
-    if (order.shipmentStatus === "pending") {
+  if (!shipment.awb) {
+    if (shipment.status === "created") {
       return (
         <div className="mt-3 pt-3 border-t border-ink/5">
+          {heading && <p className="text-[10px] uppercase tracking-wider text-ink/30 mb-1">{heading}</p>}
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <p className="text-xs text-amber-700 font-medium">Being packed</p>
+          </div>
+          <p className="text-[10px] text-ink/40 mt-1">
+            The designer is preparing your piece. Tracking details will appear once it&apos;s handed to the courier.
+          </p>
+        </div>
+      );
+    }
+    if (shipment.status === "pending") {
+      return (
+        <div className="mt-3 pt-3 border-t border-ink/5">
+          {heading && <p className="text-[10px] uppercase tracking-wider text-ink/30 mb-1">{heading}</p>}
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
             <p className="text-xs text-amber-700 font-medium">Shipment pending</p>
@@ -76,21 +133,23 @@ function ShippingStatus({
         </div>
       );
     }
-    if (order.shipmentStatus === "failed") {
+    if (shipment.status === "failed") {
       return (
         <div className="mt-3 pt-3 border-t border-ink/5">
+          {heading && <p className="text-[10px] uppercase tracking-wider text-ink/30 mb-1">{heading}</p>}
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-amber-400" />
             <p className="text-xs text-amber-700 font-medium">Shipment being arranged</p>
           </div>
           <p className="text-[10px] text-ink/40 mt-1">
-            We're arranging your shipment. You'll receive tracking details once dispatched.
+            We&apos;re arranging your shipment. You&apos;ll receive tracking details once dispatched.
           </p>
         </div>
       );
     }
     return (
       <div className="mt-3 pt-3 border-t border-ink/5">
+        {heading && <p className="text-[10px] uppercase tracking-wider text-ink/30 mb-1">{heading}</p>}
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-ink/20 animate-pulse" />
           <p className="text-xs text-ink/40">Shipment will be booked shortly.</p>
@@ -100,31 +159,32 @@ function ShippingStatus({
   }
 
   // Has AWB — show tracking info from Shiprocket
-  const statusInfo = SHIPMENT_STATUS_LABEL[order.shipmentStatus ?? "booked"] ?? SHIPMENT_STATUS_LABEL.booked;
+  const statusInfo = SHIPMENT_STATUS_LABEL[shipment.status] ?? SHIPMENT_STATUS_LABEL.booked;
   const trackData = tracking?.tracking_data;
   const shipmentTrack = trackData?.shipment_track?.[0];
   const activities = trackData?.shipment_track_activities ?? [];
   const liveStatus = shipmentTrack?.current_status;
   const expectedDelivery = shipmentTrack?.edd || trackData?.etd;
-  const trackUrl = trackData?.track_url;
+  const trackUrl = trackData?.track_url || trackingUrl(shipment.awb);
   const latestActivity = activities[0];
 
   return (
     <div className="mt-3 pt-3 border-t border-ink/5">
+      {heading && <p className="text-[10px] uppercase tracking-wider text-ink/30 mb-1">{heading}</p>}
       {/* Status badge row */}
       <div className="flex items-center gap-2 flex-wrap mb-2">
         <span className={`text-[10px] tracking-wider uppercase font-semibold px-2.5 py-1 rounded-full ${statusInfo.color}`}>
           {statusInfo.label}
         </span>
-        {order.courierName && (
-          <span className="text-[10px] text-ink/40">via {order.courierName}</span>
+        {shipment.courierName && (
+          <span className="text-[10px] text-ink/40">via {shipment.courierName}</span>
         )}
       </div>
 
       {/* AWB */}
       <div className="flex items-center gap-2 text-xs text-ink/50 mb-2">
         <span className="text-ink/30">AWB:</span>
-        <span className="font-mono">{order.awb}</span>
+        <span className="font-numeric">{shipment.awb}</span>
         {trackUrl && (
           <a
             href={trackUrl}
@@ -187,29 +247,33 @@ export default async function OrdersPage({
   searchParams: Promise<{ success?: string; invoice?: string }>;
 }) {
   const session = await verifySession();
-  const [orders, params] = await Promise.all([
+  const [orders, shipmentsByOrder, params] = await Promise.all([
     getOrders(session.uid),
+    getShipmentsByOrder(session.uid),
     searchParams,
   ]);
+  const viewsFor = (order: Order) => shipmentsByOrder.get(order.id) ?? [legacyView(order)];
 
   const justPaid = params.success === "1";
   const invoiceParam = params.invoice ?? "";
 
-  // Fetch tracking for orders that have an AWB (limit to recent 5 to avoid too many API calls)
-  const ordersWithAwb = orders.filter((o) => o.awb).slice(0, 5);
-  const trackingResults = await Promise.all(
-    ordersWithAwb.map((o) => getTrackingInfo(o.awb!))
-  );
+  // Live tracking for packages on the move (recent 5, to limit Shiprocket calls).
+  // Delivered/returned packages use the status saved by the webhook.
+  const moving = orders
+    .flatMap(viewsFor)
+    .filter((v) => v.awb && ["booked", "in_transit", "out_for_delivery"].includes(v.status))
+    .slice(0, 5);
+  const trackingResults = await Promise.all(moving.map((v) => getTrackingInfo(v.awb!)));
   const trackingMap = new Map<string, ShipmentTrackingData | null>();
-  ordersWithAwb.forEach((o, i) => {
-    trackingMap.set(o.id, trackingResults[i]);
-  });
+  moving.forEach((v, i) => trackingMap.set(v.key, trackingResults[i]));
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <h1 className="font-heading text-cacao text-3xl">My Orders</h1>
-        <span className="text-ink/40 text-sm">{orders.length} order{orders.length !== 1 ? "s" : ""}</span>
+        <span className="text-ink/50 text-sm">
+          <span className="font-numeric">{orders.length}</span> order{orders.length !== 1 ? "s" : ""}
+        </span>
       </div>
 
       {justPaid && invoiceParam && <SuccessBanner invoice={invoiceParam} />}
@@ -226,24 +290,24 @@ export default async function OrdersPage({
       ) : (
         <div className="flex flex-col gap-4">
           {orders.map((order) => (
-            <div key={order.id} className="bg-white rounded-xl border border-ink/5 p-5">
+            <div key={order.id} className="bg-white rounded-xl border border-ink/10 shadow-sm p-5">
               {/* Order header */}
-              <div className="flex items-start justify-between gap-3 mb-4">
+              <div className="flex items-start justify-between gap-3 pb-4 border-b border-ink/10">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-heading text-cacao text-sm">{order.invoiceNumber}</p>
-                    <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${STATUS_STYLE[order.status]}`}>
+                    <p className="font-numeric text-cacao text-base font-medium">{order.invoiceNumber}</p>
+                    <span className={`text-[11px] px-2 py-0.5 rounded-full capitalize font-medium ${STATUS_STYLE[order.status]}`}>
                       {order.status}
                     </span>
                   </div>
-                  <p className="text-xs text-ink/40 mt-0.5">
+                  <p className="text-xs text-ink/40 mt-1 font-numeric">
                     {new Date(order.createdAt).toLocaleDateString("en-IN", {
                       day: "numeric", month: "long", year: "numeric",
                     })}
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <p className="font-heading text-cacao text-sm font-numeric">
+                  <p className="font-heading text-cacao text-lg font-numeric">
                     ₹{order.total.toLocaleString("en-IN")}
                   </p>
                   <a
@@ -263,17 +327,20 @@ export default async function OrdersPage({
               </div>
 
               {/* Items */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-3 mt-4">
                 {order.items.map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded overflow-hidden shrink-0 border border-ink/5">
+                    <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-ink/10">
                       <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm text-ink/70 truncate">{item.name}</p>
-                      <p className="text-xs text-ink/40 font-numeric">Qty: {item.quantity} × ₹{item.price.toLocaleString("en-IN")}</p>
+                      <p className="text-sm text-ink/80 font-medium truncate">{item.name}</p>
+                      <p className="text-xs text-ink/50 mt-0.5">
+                        Qty: <span className="font-numeric">{item.quantity}</span> ×{" "}
+                        <span className="font-numeric">₹{item.price.toLocaleString("en-IN")}</span>
+                      </p>
                     </div>
-                    <p className="text-sm text-cacao shrink-0 font-numeric">
+                    <p className="text-sm text-cacao font-medium shrink-0 font-numeric">
                       ₹{(item.price * item.quantity).toLocaleString("en-IN")}
                     </p>
                   </div>
@@ -281,19 +348,22 @@ export default async function OrdersPage({
               </div>
 
               {/* Shipping Status */}
-              {order.status === "paid" && (
-                <ShippingStatus
-                  order={order}
-                  tracking={trackingMap.get(order.id) ?? null}
-                />
-              )}
+              {order.status === "paid" &&
+                viewsFor(order).map((view, i, all) => (
+                  <ShippingStatus
+                    key={view.key}
+                    shipment={view}
+                    tracking={trackingMap.get(view.key) ?? null}
+                    heading={all.length > 1 ? `Package ${i + 1} of ${all.length} · ${view.itemCount} item${view.itemCount !== 1 ? "s" : ""}` : undefined}
+                  />
+                ))}
 
               {/* Payment details */}
-              <div className="mt-4 pt-3 border-t border-ink/5 grid grid-cols-2 gap-1 text-xs text-ink/40">
-                <span>Payment ID</span>
-                <span className="text-right font-mono truncate">{order.razorpayPaymentId}</span>
-                <span>Order ID</span>
-                <span className="text-right font-mono truncate">{order.razorpayOrderId}</span>
+              <div className="mt-4 pt-3 border-t border-ink/10 grid grid-cols-2 gap-y-1.5 text-xs">
+                <span className="text-ink/40 uppercase tracking-wider text-[10px]">Payment ID</span>
+                <span className="text-right font-numeric text-ink/60 truncate">{order.razorpayPaymentId}</span>
+                <span className="text-ink/40 uppercase tracking-wider text-[10px]">Order ID</span>
+                <span className="text-right font-numeric text-ink/60 truncate">{order.razorpayOrderId}</span>
               </div>
             </div>
           ))}
