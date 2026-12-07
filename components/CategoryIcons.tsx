@@ -71,7 +71,7 @@ export default function CategoryIcons() {
       </div>
 
       <div className="flex justify-center items-center">
-        <Link href="/category/bangles">
+        <Link href="/category/all">
           <motion.span
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}

@@ -14,6 +14,31 @@ export class ShiprocketError extends Error {
   }
 }
 
+/** Default per-request timeout for Shiprocket calls (ms). */
+const REQUEST_TIMEOUT_MS = 12_000;
+
+/**
+ * fetch with a hard timeout. A slow or unreachable Shiprocket API fails fast
+ * as a ShiprocketError instead of hanging the request or throwing a raw
+ * DOMException ("TimeoutError", code 23).
+ */
+async function timedFetch(
+  url: string,
+  init: RequestInit,
+  timeoutMs = REQUEST_TIMEOUT_MS
+): Promise<Response> {
+  try {
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  } catch (err) {
+    if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
+      throw new ShiprocketError(`Shiprocket request timed out after ${timeoutMs / 1000}s.`, 504);
+    }
+    throw new ShiprocketError(
+      err instanceof Error ? `Shiprocket request failed: ${err.message}` : "Shiprocket request failed.",
+    );
+  }
+}
+
 function getCredentials() {
   const email = process.env.SHIPROCKET_EMAIL;
   const password = process.env.SHIPROCKET_PASSWORD;
@@ -31,7 +56,7 @@ async function getToken(): Promise<string> {
 
   const { email, password } = getCredentials();
 
-  const response = await fetch(`${BASE_URL}/auth/login`, {
+  const response = await timedFetch(`${BASE_URL}/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
@@ -62,7 +87,7 @@ export async function shiprocketPost<T>(
 ): Promise<T> {
   const token = await getToken();
 
-  const response = await fetch(`${BASE_URL}/${endpoint}`, {
+  const response = await timedFetch(`${BASE_URL}/${endpoint}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -96,7 +121,7 @@ export async function shiprocketGet<T>(
     }
   }
 
-  const response = await fetch(url.toString(), {
+  const response = await timedFetch(url.toString(), {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
