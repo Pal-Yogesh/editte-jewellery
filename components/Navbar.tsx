@@ -114,7 +114,7 @@ const NAV: NavCategory[] = [
           { label: "Journal" },
           { label: "Gift Cards" },
           { label: "Store Locator" },
-          { label: "Contact Us" },
+          { label: "Contact Us", href: "/contact" },
         ],
       },
     ],
@@ -247,7 +247,7 @@ export default function Navbar({ actions }: { actions?: React.ReactNode }) {
                               {col.links.map((link) => (
                                 <li key={link.label} className="flex items-center gap-1.5">
                                   <a
-                                    href="#"
+                                    href={(link as { href?: string }).href ?? "#"}
                                     className="text-[0.82rem] text-ink hover:text-sage transition-colors duration-200 leading-snug relative group"
                                   >
                                     {link.label}

@@ -34,7 +34,8 @@ export default function DiscoverSection() {
             Let our style consultants help you find accessories that reflect
             confidence, elegance, and timeless craftsmanship.
           </p>
-          <motion.button
+          <motion.a
+            href="/contact?reason=appointment"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -42,7 +43,7 @@ export default function DiscoverSection() {
             className="mt-7 inline-block bg-sage text-cacao text-xs md:text-lg cursor-pointer  px-5  py-3.5 font-medium hover:bg-cacao hover:text-white transition-colors duration-300"
           >
             Book A Personal Appointment
-          </motion.button>
+          </motion.a>
         </motion.div>
 
         {/* Right — Two overlapping images */}

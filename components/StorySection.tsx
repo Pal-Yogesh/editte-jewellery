@@ -150,14 +150,15 @@ export default function StorySection() {
           </motion.p>
 
           <motion.div variants={childVariants}>
-            <motion.button
+            <motion.a
+              href="/contact?reason=story"
               whileHover={{ scale: 1.08, boxShadow: "0 12px 35px rgba(0,0,0,0.15)" }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 400, damping: 15 }}
               className="mt-8 inline-block bg-sage text-cacao text-lg  px-9 py-3.5 hover:bg-cacao hover:text-white transition-colors duration-300"
             >
               Create Your Story
-            </motion.button>
+            </motion.a>
           </motion.div>
         </motion.div>
       </motion.div>

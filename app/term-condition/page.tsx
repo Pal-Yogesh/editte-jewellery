@@ -23,7 +23,7 @@ export default function TermsAndConditionsPage() {
           <p className="lead">
             These Terms and Conditions (&ldquo;Terms&rdquo;) govern your use of the website{" "}
             <strong>shopeditte.com</strong> (the &ldquo;Site&rdquo;) and the services offered thereon. The Site is owned and operated by{" "}
-            <strong>Editte Exports</strong>, a company incorporated under the laws of India, having its registered office in Coimbatore, Tamil Nadu (&ldquo;Editte&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;).
+            <strong>Editte </strong>, a company incorporated under the laws of India, having its registered office in Coimbatore, Tamil Nadu (&ldquo;Editte&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;).
           </p>
           <p>
             By accessing the Site, creating an account, or placing an order, you signify your unconditional agreement to be bound by these Terms. Please read them carefully.
@@ -166,7 +166,7 @@ export default function TermsAndConditionsPage() {
           {/* Section 22 */}
           <h2>22. Contact Information</h2>
           <p>For any general queries, please contact us at: <a href="mailto:hello@shopeditte.com" className="text-cacao underline hover:text-sage">hello@shopeditte.com</a></p>
-          <p><strong>Entity Name:</strong> Editte Exports</p>
+          <p><strong>Entity Name:</strong> Editte </p>
           <p><strong>Registered Address:</strong> Saibaba Colony, Coimbatore, Tamil Nadu.</p>
         </div>
       </main>

@@ -3,15 +3,13 @@ import { adminDb } from "@/lib/firebase/admin";
 import Link from "next/link";
 
 async function getCounts(uid: string) {
-  const [wishlistSnap, cartSnap, notifSnap] = await Promise.all([
+  const [wishlistSnap, cartSnap] = await Promise.all([
     adminDb.collection("wishlist").doc(uid).collection("items").count().get(),
     adminDb.collection("carts").doc(uid).collection("items").count().get(),
-    adminDb.collection("notifications").doc(uid).collection("items").where("read", "==", false).count().get(),
   ]);
   return {
     wishlist: wishlistSnap.data().count,
     cart: cartSnap.data().count,
-    unreadNotifications: notifSnap.data().count,
   };
 }
 
@@ -43,7 +41,7 @@ export default async function DashboardHome() {
       </div>
 
       {/* Summary cards — sage accents on count numbers */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <Link href="/dashboard/wishlist" className="bg-white rounded-xl border border-ink/5 p-5 hover:border-sage/30 hover:shadow-sm transition-all group text-center">
           <p className="text-2xl mb-2">♡</p>
           <p className="font-heading text-sage text-2xl font-numeric">{counts.wishlist}</p>
@@ -58,11 +56,6 @@ export default async function DashboardHome() {
           <p className="text-2xl mb-2">📦</p>
           <p className="font-heading text-cacao text-2xl font-numeric">0</p>
           <p className="text-xs text-ink/40 mt-1">Active orders</p>
-        </Link>
-        <Link href="/dashboard/notifications" className="bg-white rounded-xl border border-ink/5 p-5 hover:border-sage/30 hover:shadow-sm transition-all text-center">
-          <p className="text-2xl mb-2">🔔</p>
-          <p className="font-heading text-sage text-2xl font-numeric">{counts.unreadNotifications}</p>
-          <p className="text-xs text-ink/40 mt-1">Unread</p>
         </Link>
       </div>
 

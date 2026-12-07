@@ -20,12 +20,12 @@ export default function PrivacyPolicyPage() {
         <main className="max-w-3xl mx-auto px-6 py-14">
           <div className="prose-editte">
           <p className="lead">
-            Editte Exports (&ldquo;Editte&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) is committed to protecting your privacy. This Privacy Policy explains how we collect, use, share, and protect your personal data when you use our website <strong>shopeditte.com</strong> (the &ldquo;Site&rdquo;).
+            Editte  (&ldquo;Editte&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) is committed to protecting your privacy. This Privacy Policy explains how we collect, use, share, and protect your personal data when you use our website <strong>shopeditte.com</strong> (the &ldquo;Site&rdquo;).
           </p>
 
           <h2>1. Who We Are</h2>
-          <p>1.1. Editte is a curated multi-designer marketplace for jewellery and accessories, operated by Editte Exports, a company registered in India in Coimbatore, Tamil Nadu.</p>
-          <p>1.2. Under the Digital Personal Data Protection Act, 2023 (&ldquo;DPDP Act&rdquo;), Editte Exports is the Data Fiduciary responsible for your personal data.</p>
+          <p>1.1. Editte is a curated multi-designer marketplace for jewellery and accessories, operated by Editte , a company registered in India in Coimbatore, Tamil Nadu.</p>
+          <p>1.2. Under the Digital Personal Data Protection Act, 2023 (&ldquo;DPDP Act&rdquo;), Editte  is the Data Fiduciary responsible for your personal data.</p>
           <p>1.3. For any privacy-related concerns or to exercise your rights, you can contact us at <a href="mailto:hello@shopeditte.com" className="text-cacao underline hover:text-sage">hello@shopeditte.com</a>.</p>
 
           <h2>2. Scope of This Policy</h2>
@@ -108,7 +108,7 @@ export default function PrivacyPolicyPage() {
           <h2>13. Contact Us</h2>
           <p>For any questions regarding this Privacy Policy, please contact us at:</p>
           <p><strong>Email:</strong> <a href="mailto:hello@shopeditte.com" className="text-cacao underline hover:text-sage">hello@shopeditte.com</a></p>
-          <p><strong>Entity Name:</strong> Editte Exports</p>
+          <p><strong>Entity Name:</strong> Editte </p>
           <p><strong>Registered Address:</strong> Saibaba Colony, Coimbatore, Tamil Nadu, 641011</p>
         </div>
       </main>
