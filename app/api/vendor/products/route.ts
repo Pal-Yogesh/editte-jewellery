@@ -4,6 +4,8 @@ import { db } from "@/lib/firebase-admin";
 import { getSessionVendor } from "@/lib/vendor/session";
 import { uploadVendorFile } from "@/lib/vendor/storage";
 import { serializeProduct } from "@/lib/product/serialize";
+import { notifyAdmins } from "@/lib/admin-notify";
+import { sendAdminNewProductAlert } from "@/lib/resend";
 import {
   MAX_PRODUCT_IMAGES,
   PRODUCT_COLLECTION,
@@ -248,6 +250,22 @@ export async function POST(request: Request) {
   });
 
   const created = normaliseProduct(ref.id, (await ref.get()).data()!);
+
+  await notifyAdmins(
+    (to) =>
+      sendAdminNewProductAlert(to, {
+        vendorBrandName: vendor.profile.brandName || "Unnamed Vendor",
+        vendorEmail: vendor.email,
+        title,
+        sku,
+        category,
+        price,
+        finalPrice: computeFinalPrice(price, discountPercent),
+        quantity,
+      }),
+    "new product alert"
+  );
+
   return NextResponse.json(
     { message: "Product submitted for approval.", product: await serializeProduct(created) },
     { status: 201 }

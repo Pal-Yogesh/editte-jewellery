@@ -4,6 +4,8 @@ import { getSessionVendor } from "@/lib/vendor/session";
 import { deletePath } from "@/lib/vendor/storage";
 import { PRODUCT_COLLECTION, normaliseProduct } from "@/lib/product/types";
 import { serializeProduct } from "@/lib/product/serialize";
+import { notifyAdmins } from "@/lib/admin-notify";
+import { sendAdminStockUpdateAlert } from "@/lib/resend";
 import {
   buildMediaFromForm,
   parseProductFields,
@@ -96,6 +98,22 @@ export async function PATCH(request: Request, { params }: Params) {
   await ref.update(payload);
 
   const updated = normaliseProduct(id, (await ref.get()).data()!);
+
+  if (updated.quantity !== existing.quantity) {
+    await notifyAdmins(
+      (to) =>
+        sendAdminStockUpdateAlert(to, vendor.profile.brandName || "Unnamed Vendor", vendor.email, [
+          {
+            title: updated.title,
+            sku: updated.sku,
+            previousQuantity: existing.quantity,
+            newQuantity: updated.quantity,
+          },
+        ]),
+      "stock update alert (product edit)"
+    );
+  }
+
   const wasApproved = existing.status === "approved";
 
   return NextResponse.json(

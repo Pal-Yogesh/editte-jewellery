@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/firebase-admin";
 import { getSessionVendor } from "@/lib/vendor/session";
 import { PRODUCT_COLLECTION, normaliseProduct } from "@/lib/product/types";
+import { notifyAdmins } from "@/lib/admin-notify";
+import { sendAdminStockUpdateAlert, type StockChange } from "@/lib/resend";
 
 export async function PATCH(request: Request) {
   const vendor = await getSessionVendor();
@@ -25,6 +27,7 @@ export async function PATCH(request: Request) {
 
   const errors: { productId: string; message: string }[] = [];
   const now = new Date().toISOString();
+  const changes: StockChange[] = [];
 
   for (const { productId, quantity } of body.updates) {
     if (!productId) {
@@ -51,6 +54,28 @@ export async function PATCH(request: Request) {
     }
 
     await ref.update({ quantity, updatedAt: now });
+    if (product.quantity !== quantity) {
+      changes.push({
+        title: product.title,
+        sku: product.sku,
+        previousQuantity: product.quantity,
+        newQuantity: quantity,
+      });
+    }
+  }
+
+  // One email per update batch, listing every product whose stock changed.
+  if (changes.length > 0) {
+    await notifyAdmins(
+      (to) =>
+        sendAdminStockUpdateAlert(
+          to,
+          vendor.profile.brandName || "Unnamed Vendor",
+          vendor.email,
+          changes
+        ),
+      "stock update alert"
+    );
   }
 
   return NextResponse.json(
