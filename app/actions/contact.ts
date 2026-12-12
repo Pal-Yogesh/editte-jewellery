@@ -67,30 +67,31 @@ export async function submitContactAction(
     return { message: "Something went wrong saving your message. Please try again." };
   }
 
-  // Notify the team (best-effort — never blocks the submission).
-  const admins = (process.env.ADMIN_NOTIFY_EMAIL ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const to = admins.length ? admins : [SUPPORT_EMAIL];
-  resend.emails
-    .send({
+  // Notify the team at hello@shopeditte.com. Awaited so the request isn't cut
+  // off before the email is sent, but a failure never blocks the submission.
+  const esc = (v: string) =>
+    v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  try {
+    const { error } = await resend.emails.send({
       from: FROM,
-      to,
+      to: [SUPPORT_EMAIL],
       replyTo: data.email,
       subject: `New ${REASON_LABEL[data.reason]} — ${data.name} | editte`,
       html: `<div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;background:#f9f5f1;padding:32px 24px;color:#361515;">
         <h1 style="font-size:24px;margin:0 0 2px;">editte</h1>
         <p style="color:#888;font-size:12px;margin:0 0 24px;">New ${REASON_LABEL[data.reason]}</p>
         <table style="width:100%;border-collapse:collapse;font-size:13px;color:#555;">
-          <tr><td style="padding:5px 0;color:#888;width:90px;">Name</td><td style="padding:5px 0;">${data.name}</td></tr>
-          <tr><td style="padding:5px 0;color:#888;">Email</td><td style="padding:5px 0;">${data.email}</td></tr>
-          <tr><td style="padding:5px 0;color:#888;">Phone</td><td style="padding:5px 0;">${data.phone || "—"}</td></tr>
-          <tr><td style="padding:5px 0;color:#888;vertical-align:top;">Message</td><td style="padding:5px 0;white-space:pre-wrap;">${data.message}</td></tr>
+          <tr><td style="padding:5px 0;color:#888;width:90px;">Name</td><td style="padding:5px 0;">${esc(data.name)}</td></tr>
+          <tr><td style="padding:5px 0;color:#888;">Email</td><td style="padding:5px 0;">${esc(data.email)}</td></tr>
+          <tr><td style="padding:5px 0;color:#888;">Phone</td><td style="padding:5px 0;">${esc(data.phone || "—")}</td></tr>
+          <tr><td style="padding:5px 0;color:#888;vertical-align:top;">Message</td><td style="padding:5px 0;white-space:pre-wrap;">${esc(data.message)}</td></tr>
         </table>
       </div>`,
-    })
-    .catch((err) => console.error("Contact email failed:", err));
+    });
+    if (error) console.error("Contact email failed:", error);
+  } catch (err) {
+    console.error("Contact email failed:", err);
+  }
 
   return {
     success: true,

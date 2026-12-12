@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { addAddressAction, updateAddressAction } from "@/app/actions/addresses";
 import AuthInput from "@/components/ui/AuthInput";
 import AuthButton from "@/components/ui/AuthButton";
@@ -8,13 +8,19 @@ import type { Address } from "@/lib/types";
 interface Props {
   address?: Address;
   onCancel?: () => void;
+  /** Called after a successful save (e.g. to close a modal). */
+  onSuccess?: () => void;
 }
 
-export default function AddressForm({ address, onCancel }: Props) {
+export default function AddressForm({ address, onCancel, onSuccess }: Props) {
   const action = address ? updateAddressAction : addAddressAction;
   const [state, formAction, pending] = useActionState(action, undefined);
 
   const e = state?.errors ?? {};
+
+  useEffect(() => {
+    if (state?.success) onSuccess?.();
+  }, [state, onSuccess]);
 
   return (
     <form action={formAction} className="flex flex-col gap-4">

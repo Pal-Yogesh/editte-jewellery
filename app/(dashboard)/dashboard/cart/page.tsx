@@ -11,6 +11,8 @@ import {
 import CheckoutButton from "@/components/dashboard/CheckoutButton";
 import Link from "next/link";
 import CartClient from "./CartClient";
+import { BagIcon } from "@/components/dashboard/NavIcons";
+
 
 async function getCart(uid: string): Promise<CartItem[]> {
   const snap = await adminDb
@@ -230,7 +232,10 @@ export default async function CartPage() {
 
       {items.length === 0 ? (
         <div className="bg-white rounded-xl border border-ink/5 px-6 py-16 text-center">
-          <p className="text-4xl mb-4">◻</p>
+         <div className="flex justify-center items-center mb-4">
+          
+           <BagIcon />
+          </div>
           <p className="font-heading text-cacao text-lg">Your cart is empty</p>
           <p className="text-ink/40 text-sm mt-2 mb-6">Add items from our collections to get started</p>
           <Link href="/" className="inline-block bg-cacao text-white text-xs tracking-[0.15em] uppercase px-8 py-3 hover:bg-sage hover:text-cacao transition-colors">
