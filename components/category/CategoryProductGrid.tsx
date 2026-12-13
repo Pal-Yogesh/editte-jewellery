@@ -83,7 +83,7 @@ function ShopByPrice({ value, onChange }: { value: string; onChange: (value: str
 const REVEAL =
   "transition-all duration-300 ease-out md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100";
 
-function ProductCard({ product, isLoggedIn }: { product: CategoryProduct; isLoggedIn: boolean }) {
+export function ProductCard({ product, isLoggedIn }: { product: CategoryProduct; isLoggedIn: boolean }) {
   const [cartState, cartAction, cartPending] = useActionState(addToCartAction, undefined);
   const [wishState, wishAction, wishPending] = useActionState(addToWishlistAction, undefined);
   const inCart = cartState?.success;

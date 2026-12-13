@@ -1,20 +1,21 @@
 "use client";
+import Link from "next/link";
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from "@/lib/constants";
 
+// Only links to pages that exist.
 const COLLECTIONS = [
-  "New Arrivals",
-  "Bridal Edit",
-  "Festive Picks",
-  "Everyday Luxe",
-  "Silver Essentials",
-  "Kundan & Jadau",
+  { label: "New Arrivals", href: "/category/new-in-new-arrivals" },
+  { label: "Everyday Luxe", href: "/category/occasions-everyday" },
+  { label: "Women's Jewellery", href: "/category/women-jewellery" },
+  { label: "Men's Jewellery", href: "/category/men-jewellery" },
+  { label: "Sale", href: "/category/sale" },
 ];
 const QUICK_LINKS = [
   { label: "About Us", href: "/about" },
   { label: "Our Designers", href: "/designer" },
-  { label: "Custom Orders", href: "#" },
-  { label: "Gift Cards", href: "#" },
-  { label: "Size Guide", href: "#" },
-  { label: "Care Instruction", href: "#" },
+  { label: "AI Style Match", href: "/style-match" },
+  { label: "All Products", href: "/category/all" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 export default function Footer() {
@@ -63,13 +64,13 @@ export default function Footer() {
             <p className="font-heading text-cacao text-xl mb-3">Collections</p>
             <ul className="flex flex-col gap-1.5">
               {COLLECTIONS.map((l) => (
-                <li key={l}>
-                  <a
-                    href="#"
-                    className="text-white text-sm hover:text-cacao transition-colors"
+                <li key={l.label}>
+                  <Link
+                    href={l.href}
+                    className="text-white text-sm hover:text-sand hover:underline underline-offset-4 transition-colors"
                   >
-                    {l}
-                  </a>
+                    {l.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -81,12 +82,12 @@ export default function Footer() {
             <ul className="flex flex-col gap-1.5">
               {QUICK_LINKS.map((l) => (
                 <li key={l.label}>
-                  <a
+                  <Link
                     href={l.href}
-                    className="text-white text-sm hover:text-cacao transition-colors"
+                    className="text-white text-sm hover:text-sand hover:underline underline-offset-4 transition-colors"
                   >
                     {l.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -97,8 +98,21 @@ export default function Footer() {
             <p className="font-heading text-cacao text-xl mb-3">Contact</p>
             <ul className="flex flex-col gap-1.5 text-white text-sm">
               <li>Brand Studio India</li>
-              <li>+91 22 2600 0000</li>
-              <li>hello@shopeditte.com</li>
+              <li>
+                <a href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`} className="hover:text-sand hover:underline underline-offset-4 transition-colors">
+                  {SUPPORT_PHONE}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-sand hover:underline underline-offset-4 transition-colors">
+                  {SUPPORT_EMAIL}
+                </a>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-sand hover:underline underline-offset-4 transition-colors">
+                  Send us a message →
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
@@ -107,24 +121,24 @@ export default function Footer() {
         <div className=" px-12 py-5 border-t border-white flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-salt/80 text-sm">@ Copyright 2026 . editte</p>
           <div className="flex items-center gap-5">
-            <a
+            <Link
               href="/cookie-policy"
               className="text-salt/80 text-sm hover:text-salt transition-colors"
             >
               Cookie Policy
-            </a>
-            <a
+            </Link>
+            <Link
               href="/privacy-policy"
               className="text-salt/80 text-sm hover:text-salt transition-colors"
             >
               Privacy Policy
-            </a>
-            <a
+            </Link>
+            <Link
               href="/term-condition"
               className="text-salt/80 text-sm hover:text-salt transition-colors"
             >
-              Terms Condition
-            </a>
+              Terms & Conditions
+            </Link>
           </div>
         </div>
       </div>

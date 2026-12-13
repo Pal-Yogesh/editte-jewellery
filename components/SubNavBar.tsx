@@ -5,6 +5,7 @@ const LINKS = [
   { label: "Women", href: "/category/women" },
   { label: "Men", href: "/category/men" },
   { label: "Brands", href: "/designer" },
+  { label: "Style Match", href: "/style-match" },
 ];
 
 export default function SubNavBar() {
